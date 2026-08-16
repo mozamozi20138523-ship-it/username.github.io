@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>👑 ملك التحدي</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+min-height:100vh;
+font-family:Arial,Tahoma,sans-serif;
+background:linear-gradient(135deg,#08091c,#29104f,#090b20);
+color:white;
+padding:15px
+}
+
+.app{
+max-width:480px;
+margin:auto
+}
+
+.screen{
+display:none;
+background:#ffffff10;
+border:1px solid #ffffff18;
+border-radius:25px;
+padding:20px;
+box-shadow:0 15px 50px #0008
+}
+
+.screen.active{display:block}
+
+.logo{
+width:100px;
+height:100px;
+margin:5px auto 20px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:55px;
+border-radius:30px;
+background:linear-gradient(135deg,#7657ff,#d13cff)
+}
+
+h1{text-align:center}
+
+p{
+text-align:center;
+color:#c7c9da
+}
+
+button{
+width:100%;
+padding:15px;
+margin-top:10px;
+border:0;
+border-radius:15px;
+background:#191e3a;
+color:white;
+font-size:16px;
+font-weight:bold
+}
+
+button:active{
+transform:scale(.97)
+}
+
+.main{
+background:linear-gradient(135deg,#7657ff,#d13cff)
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+margin:20px 0
+}
+
+.stats div{
+background:#151a33;
+padding:12px 4px;
+border-radius:15px;
+text-align:center;
+font-size:13px
+}
+
+.stats b{
+display:block;
+color:#ffd84a;
+margin-top:5px
+}
+
+.top{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:7px
+}
+
+.top span{
+background:#151a33;
+padding:10px 3px;
+border-radius:13px;
+text-align:center
+}
+
+.progress{
+height:8px;
+background:#292e49;
+border-radius:20px;
+overflow:hidden;
+margin:12px 0
+}
+
+#bar{
+height:100%;
+width:0;
+background:linear-gradient(90deg,#7657ff,#d13cff);
+transition:.3s
+}
+
+.category{
+display:inline-block;
+padding:7px 12px;
+border-radius:20px;
+background:#33204d;
+font-size:12px;
+margin-bottom:10px
+}
+
+.question{
+background:#ffffff0d;
+padding:20px 12px;
+border-radius:20px;
+text-align:center;
+font-size:20px;
+line-height:1.6;
+margin-bottom:10px
+}
+
+.answers{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px
+}
+
+.answer{
+min-height:65px
+}
+
+.correct{
+background:#075238!important
+}
+
+.wrong{
+background:#631f30!important
+}
+
+#message{
+text-align:center;
+min-height:30px;
+margin-top:10px;
+font-weight:bold
+}
+
+.tools{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:8px
+}
+
+.shop{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px
+}
+
+.item{
+background:#151a33;
+padding:15px 8px;
+border-radius:18px;
+text-align:center;
+font-size:35px
+}
+
+.item h3{
+font-size:16px
+}
+
+.resultIcon{
+text-align:center;
+font-size:70px
+}
+
+#finalScore{
+text-align:center;
+font-size:50px;
+color:#ffd84a
+}
+
+@media(max-width:360px){
+.answers{grid-template-columns:1fr}
+.tools{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- HOME -->
+<section id="home" class="screen active">
+
+<div class="logo">👑</div>
+
+<h1>ملك التحدي</h1>
+
+<p>اختبر معلوماتك واربح Coins 🪙</p>
+
+<div class="stats">
+
+<div>
+🪙 Coins
+<b id="coins">100</b>
+</div>
+
+<div>
+🏆 النقاط
+<b id="points">0</b>
+</div>
+
+<div>
+🎮 الجولات
+<b id="games">0</b>
+</div>
+
+</div>
+
+<button class="main" onclick="startGame()">
+🎮 ابدأ الجولة
+</button>
+
+<button onclick="openShop()">
+🛒 المتجر
+</button>
+
+<button onclick="openStats()">
+📊 الإحصائيات
+</button>
+
+</section>
+
+
+<!-- GAME -->
+<section id="game" class="screen">
+
+<div class="top">
+
+<span>❓ <b id="number">1</b>/30</span>
+
+<span>🏆 <b id="score">0</b></span>
+
+<span>🪙 <b id="roundCoins">0</b></span>
+
+</div>
+
+<div class="progress">
+<div id="bar"></div>
+</div>
+
+<div id="category" class="category"></div>
+
+<div id="question" class="question"></div>
+
+<div id="answers" class="answers"></div>
+
+<div id="message"></div>
+
+<div class="tools">
+
+<button onclick="useHint()">
+💡 تلميح (<span id="hintCount">0</span>)
+</button>
+
+<button onclick="removeAnswers()">
+❌ حذف إجابتين (<span id="removeCount">0</span>)
+</button>
+
+</div>
+
+</section>
+
+
+<!-- RESULT -->
+<section id="result" class="screen">
+
+<div class="resultIcon">🏆</div>
+
+<h1>انتهت الجولة!</h1>
+
+<h2 id="finalScore">0</h2>
+
+<p>
+الإجابات الصحيحة:
+<b id="finalCorrect">0</b>
+</p>
+
+<p>
+Coins المكتسبة:
+<b id="finalCoins">0</b> 🪙
+</p>
+
+<button class="main" onclick="startGame()">
+🔄 جولة جديدة
+</button>
+
+<button onclick="show('home')">
+🏠 الرئيسية
+</button>
+
+</section>
+
+
+<!-- SHOP -->
+<section id="shopScreen" class="screen">
+
+<h1>🛒 المتجر</h1>
+
+<p>
+رصيدك:
+<b id="shopCoins">100</b> 🪙
+</p>
+
+<div class="shop">
+
+<div class="item">
+💡
+<h3>تلميح</h3>
+<p>30 Coins</p>
+<button onclick="buy('hint',30)">شراء</button>
+</div>
+
+<div class="item">
+❌
+<h3>حذف إجابتين</h3>
+<p>50 Coins</p>
+<button onclick="buy('remove',50)">شراء</button>
+</div>
+
+</div>
+
+<button onclick="show('home')">
+⬅️ رجوع
+</button>
+
+</section>
+
+
+<!-- STATS -->
+<section id="statsScreen" class="screen">
+
+<h1>📊 الإحصائيات</h1>
+
+<p>🎮 الجولات: <b id="sGames">0</b></p>
+
+<p>🏆 النقاط: <b id="sPoints">0</b></p>
+
+<p>✅ الصحيحة: <b id="sCorrect">0</b></p>
+
+<p>❌ الخاطئة: <b id="sWrong">0</b></p>
+
+<p>🪙 Coins: <b id="sCoins">0</b></p>
+
+<button onclick="show('home')">
+⬅️ رجوع
+</button>
+
+</section>
+
+</div>
+
+
+<script>
+
+/* =========================
+   بيانات اللاعب
+========================= */
+
+let data=JSON.parse(
+localStorage.getItem("MOZA_GAME")
+)||{
+coins:100,
+points:0,
+games:0,
+correct:0,
+wrong:0,
+hint:0,
+remove:0
+};
+
+
+/* =========================
+   بنك الأسئلة
+   100 سؤال
+========================= */
+
+const questions=[
+
+["ما عاصمة مصر؟",["القاهرة","الإسكندرية","أسوان","الأقصر"],0,"🌍 جغرافيا"],
+["ما أكبر كوكب؟",["المشتري","الأرض","المريخ","عطارد"],0,"🔬 علوم"],
+["كم لاعبًا في فريق كرة القدم؟",["11","9","10","12"],0,"⚽ كرة القدم"],
+["ما الكوكب الأحمر؟",["المريخ","الزهرة","المشتري","زحل"],0,"🔬 علوم"],
+["كم يومًا في الأسبوع؟",["7","5","6","8"],0,"🧮 رياضيات"],
+["كم شهرًا في السنة؟",["12","10","11","13"],0,"🧮 رياضيات"],
+["ما عاصمة فرنسا؟",["باريس","لندن","روما","مدريد"],0,"🌍 جغرافيا"],
+["من فاز بكأس العالم 2022؟",["الأرجنتين","فرنسا","البرازيل","ألمانيا"],0,"⚽ كرة القدم"],
+["كم يساوي 5 × 5؟",["25","20","15","30"],0,"🧮 رياضيات"],
+["ما سفينة الصحراء؟",["الجمل","الأسد","الفيل","الحصان"],0,"🐪 حيوانات"],
+
+["ما عاصمة السعودية؟",["الرياض","جدة","مكة","الدمام"],0,"🌍 جغرافيا"],
+["أين توجد أهرامات الجيزة؟",["مصر","العراق","الأردن","سوريا"],0,"🏺 تاريخ"],
+["ما أكبر قارة؟",["آسيا","أفريقيا","أوروبا","أستراليا"],0,"🌍 جغرافيا"],
+["ما الغاز الذي نتنفسه؟",["الأكسجين","الهيدروجين","الهيليوم","النيون"],0,"🔬 علوم"],
+["100 ÷ 10 = ؟",["10","5","20","100"],0,"🧮 رياضيات"],
+["من هو الريدز؟",["ليفربول","تشيلسي","أرسنال","مانشستر سيتي"],0,"⚽ كرة القدم"],
+["ما عاصمة اليابان؟",["طوكيو","بكين","سيول","بانكوك"],0,"🌍 جغرافيا"],
+["أقرب كوكب للشمس؟",["عطارد","الأرض","المريخ","زحل"],0,"🔬 علوم"],
+["كم ضلعًا للمربع؟",["4","3","5","6"],0,"🧮 رياضيات"],
+["أول إنسان على القمر؟",["نيل أرمسترونغ","غاغارين","أينشتاين","إديسون"],0,"🏺 تاريخ"],
+
+["لغة البرازيل الرسمية؟",["البرتغالية","الإسبانية","الإنجليزية","الفرنسية"],0,"🌍 معلومات"],
+["كم نقطة للفوز في الدوري؟",["3","1","2","4"],0,"⚽ كرة القدم"],
+["عاصمة ألمانيا؟",["برلين","ميونخ","هامبورغ","فرانكفورت"],0,"🌍 جغرافيا"],
+["الكتابة المصرية القديمة؟",["الهيروغليفية","المسمارية","اللاتينية","اليابانية"],0,"🏺 تاريخ"],
+["كم ثانية في الدقيقة؟",["60","30","45","90"],0,"🧮 رياضيات"],
+["عاصمة إيطاليا؟",["روما","ميلانو","نابولي","تورينو"],0,"🌍 جغرافيا"],
+["عاصمة إسبانيا؟",["مدريد","برشلونة","فالنسيا","إشبيلية"],0,"🌍 جغرافيا"],
+["عاصمة تركيا؟",["أنقرة","إسطنبول","إزمير","بورصة"],0,"🌍 جغرافيا"],
+["أكبر محيط؟",["الهادئ","الأطلسي","الهندي","المتجمد"],0,"🌍 جغرافيا"],
+["أسرع حيوان بري؟",["الفهد","الأسد","النمر","الحصان"],0,"🐆 حيوانات"],
+
+["النهر الأشهر في مصر؟",["النيل","الأمازون","الدانوب","السين"],0,"🌍 جغرافيا"],
+["كم شوطًا في كرة القدم؟",["2","1","3","4"],0,"⚽ كرة القدم"],
+["مدة المباراة الأصلية؟",["90 دقيقة","60 دقيقة","75 دقيقة","120 دقيقة"],0,"⚽ كرة القدم"],
+["ركلة الـ11 متر؟",["ركلة جزاء","ركلة ركنية","رمية تماس","ركلة مرمى"],0,"⚽ كرة القدم"],
+["النجم الذي تدور حوله الأرض؟",["الشمس","القمر","المريخ","زحل"],0,"🔬 علوم"],
+["القوة التي تجذب الأشياء للأرض؟",["الجاذبية","الاحتكاك","الضغط","الضوء"],0,"🔬 علوم"],
+["الماء عند التجمد؟",["صلب","سائل","غاز","بلازما"],0,"🔬 علوم"],
+["تحول الماء إلى بخار؟",["التبخر","التكاثف","التجمد","الانصهار"],0,"🔬 علوم"],
+["كم ساعة في اليوم؟",["24","12","20","30"],0,"🧮 رياضيات"],
+["9 × 9 = ؟",["81","72","90","99"],0,"🧮 رياضيات"],
+
+["50 + 25 = ؟",["75","65","70","80"],0,"🧮 رياضيات"],
+["100 - 35 = ؟",["65","55","60","75"],0,"🧮 رياضيات"],
+["شكل له ثلاثة أضلاع؟",["مثلث","مربع","دائرة","مستطيل"],0,"🧮 رياضيات"],
+["أين توجد البتراء؟",["الأردن","مصر","العراق","سوريا"],0,"🏺 تاريخ"],
+["أين يوجد الكولوسيوم؟",["روما","باريس","لندن","مدريد"],0,"🏺 تاريخ"],
+["أين يوجد برج إيفل؟",["باريس","روما","برلين","مدريد"],0,"🏺 تاريخ"],
+["سور الصين العظيم في؟",["الصين","اليابان","الهند","كوريا"],0,"🏺 تاريخ"],
+["عاصمة بريطانيا؟",["لندن","باريس","روما","برلين"],0,"🌍 جغرافيا"],
+["عاصمة روسيا؟",["موسكو","كييف","وارسو","براغ"],0,"🌍 جغرافيا"],
+["عاصمة الصين؟",["بكين","شنغهاي","طوكيو","سيول"],0,"🌍 جغرافيا"],
+
+["عاصمة الهند؟",["نيودلهي","مومباي","بنغالور","كولكاتا"],0,"🌍 جغرافيا"],
+["عاصمة المغرب؟",["الرباط","الدار البيضاء","مراكش","طنجة"],0,"🌍 جغرافيا"],
+["عاصمة الجزائر؟",["الجزائر","وهران","قسنطينة","عنابة"],0,"🌍 جغرافيا"],
+["عاصمة تونس؟",["تونس","صفاقس","سوسة","بنزرت"],0,"🌍 جغرافيا"],
+["عاصمة العراق؟",["بغداد","البصرة","الموصل","أربيل"],0,"🌍 جغرافيا"],
+["عاصمة الأردن؟",["عمان","العقبة","إربد","الزرقاء"],0,"🌍 جغرافيا"],
+["عاصمة لبنان؟",["بيروت","طرابلس","صيدا","صور"],0,"🌍 جغرافيا"],
+["عاصمة سوريا؟",["دمشق","حلب","حمص","اللاذقية"],0,"🌍 جغرافيا"],
+["عاصمة السودان؟",["الخرطوم","بورتسودان","كسلا","الأبيض"],0,"🌍 جغرافيا"],
+["عاصمة ليبيا؟",["طرابلس","بنغازي","مصراتة","سبها"],0,"🌍 جغرافيا"],
+
+["عاصمة الإمارات؟",["أبوظبي","دبي","الشارقة","العين"],0,"🌍 جغرافيا"],
+["عاصمة قطر؟",["الدوحة","الريان","الخور","الوكرة"],0,"🌍 جغرافيا"],
+["عاصمة الكويت؟",["الكويت","حولي","الفروانية","الجهراء"],0,"🌍 جغرافيا"],
+["عاصمة البحرين؟",["المنامة","المحرق","الرفاع","حمد"],0,"🌍 جغرافيا"],
+["عاصمة عمان؟",["مسقط","صلالة","صحار","نزوى"],0,"🌍 جغرافيا"],
+["عاصمة اليمن؟",["صنعاء","عدن","تعز","الحديدة"],0,"🌍 جغرافيا"],
+["7 × 8 = ؟",["56","48","64","72"],0,"🧮 رياضيات"],
+["12 × 5 = ؟",["60","50","55","70"],0,"🧮 رياضيات"],
+["144 ÷ 12 = ؟",["12","10","14","16"],0,"🧮 رياضيات"],
+["نصف 100؟",["50","25","75","10"],0,"🧮 رياضيات"],
+
+["ربع 100؟",["25","20","50","10"],0,"🧮 رياضيات"],
+["كم ضلعًا للمثلث؟",["3","4","5","6"],0,"🧮 رياضيات"],
+["شكل بلا أضلاع؟",["الدائرة","المربع","المثلث","المستطيل"],0,"🧮 رياضيات"],
+["جهاز رؤية النجوم؟",["التلسكوب","الميكروسكوب","الميزان","الترمومتر"],0,"🔬 علوم"],
+["جهاز تكبير الأشياء الصغيرة؟",["الميكروسكوب","التلسكوب","البوصلة","البارومتر"],0,"🔬 علوم"],
+["عضو التنفس؟",["الرئتان","القلب","المعدة","الكبد"],0,"🔬 علوم"],
+["عضو التفكير؟",["الدماغ","القلب","المعدة","الكلى"],0,"🔬 علوم"],
+["معدن ينجذب للمغناطيس؟",["الحديد","الذهب","الفضة","النحاس"],0,"🔬 علوم"],
+["أقرب نجم للأرض؟",["الشمس","سيريوس","النسر","الشعرى"],0,"🔬 علوم"],
+["مصدر الطاقة الرئيسي للأرض؟",["الشمس","القمر","الرياح","البحر"],0,"🔬 علوم"],
+
+["ملك الغابة؟",["الأسد","النمر","الفهد","الدب"],0,"🐾 حيوانات"],
+["أكبر حيوان بري؟",["الفيل","الزرافة","الأسد","الحصان"],0,"🐾 حيوانات"],
+["أطول حيوان بري؟",["الزرافة","الفيل","الجمل","الحصان"],0,"🐾 حيوانات"],
+["حيوان يتنفس بالخياشيم؟",["السمك","القط","الأرنب","الحصان"],0,"🐾 حيوانات"],
+["طائر لا يستطيع الطيران؟",["النعامة","النسر","الصقر","الحمامة"],0,"🐾 حيوانات"],
+["رياضة تستخدم كرة وسلة؟",["كرة السلة","كرة القدم","التنس","السباحة"],0,"🏀 رياضة"],
+["رياضة تستخدم مضربًا وشبكة؟",["التنس","كرة القدم","الجري","السباحة"],0,"🎾 رياضة"],
+["عدد لاعبي السلة داخل الملعب؟",["5","6","7","11"],0,"🏀 رياضة"],
+["رياضة في حمام السباحة؟",["السباحة","الجري","كرة القدم","الملاكمة"],0,"🏊 رياضة"],
+["ملعب برشلونة الشهير؟",["كامب نو","ويمبلي","سان سيرو","ماراكانا"],0,"⚽ كرة القدم"],
+
+["ملعب سان سيرو مرتبط بـ؟",["ميلان","ليفربول","ريال مدريد","بايرن"],0,"⚽ كرة القدم"],
+["لون ريال مدريد التقليدي؟",["الأبيض","الأحمر","الأزرق","الأخضر"],0,"⚽ كرة القدم"],
+["لقب برشلونة؟",["البلوغرانا","الريدز","البلوز","المدفعجية"],0,"⚽ كرة القدم"],
+["لقب أرسنال؟",["المدفعجية","الريدز","البلوز","السيتزنز"],0,"⚽ كرة القدم"],
+["لقب تشيلسي؟",["البلوز","الريدز","المدفعجية","السيتزنز"],0,"⚽ كرة القدم"],
+["لقب مانشستر سيتي؟",["السيتزنز","الريدز","البلوز","المدفعجية"],0,"⚽ كرة القدم"],
+["بطولة أوروبا للأندية؟",["دوري أبطال أوروبا","كأس العالم","كوبا أمريكا","كأس آسيا"],0,"⚽ كرة القدم"],
+["الاتحاد الدولي لكرة القدم؟",["فيفا","يويفا","كاف","كونكاكاف"],0,"⚽ كرة القدم"],
+["الاتحاد الأوروبي لكرة القدم؟",["يويفا","فيفا","كاف","كونكاكاف"],0,"⚽ كرة القدم"],
+["اتحاد كرة القدم الأفريقي؟",["كاف","فيفا","يويفا","كونكاكاف"],0,"⚽ كرة القدم"],
+
+["لون بطاقة الإنذار؟",["الصفراء","الحمراء","الخضراء","البيضاء"],0,"⚽ كرة القدم"],
+["من يحمي المرمى؟",["حارس المرمى","المهاجم","الجناح","الحكم"],0,"⚽ كرة القدم"],
+["المنطقة أمام المرمى؟",["منطقة الجزاء","منطقة الوسط","منطقة الركنية","منطقة التماس"],0,"⚽ كرة القدم"],
+["إعادة الكرة من الخط الجانبي؟",["رمية تماس","ركلة جزاء","ركلة ركنية","ركلة مرمى"],0,"⚽ كرة القدم"],
+["بداية المباراة؟",["ركلة البداية","ركلة الجزاء","الركلة الركنية","رمية التماس"],0,"⚽ كرة القدم"],
+["اللاعب الذي يسجل غالبًا؟",["المهاجم","الحارس","الحكم","المدرب"],0,"⚽ كرة القدم"],
+["من يضع خطة الفريق؟",["المدرب","الحارس","الحكم","الجمهور"],0,"⚽ كرة القدم"],
+["الكوكب المعروف بحلقاته؟",["زحل","المريخ","الأرض","عطارد"],0,"🔬 علوم"],
+["الكوكب الذي نعيش عليه؟",["الأرض","المريخ","الزهرة","المشتري"],0,"🔬 علوم"],
+["اسم مجرتنا؟",["درب التبانة","أندروميدا","المثلث","السحابة"],0,"🔬 علوم"]
+
+];
+
+
+/* =========================
+   المتغيرات
+========================= */
+
+let round=[];
+let current=0;
+let score=0;
+let roundCoins=0;
+let correctRound=0;
+let hintUsed=false;
+let removeUsed=false;
+
+
+/* =========================
+   أدوات
+========================= */
+
+function save(){
+
+localStorage.setItem(
+"MOZA_GAME",
+JSON.stringify(data)
+);
+
+}
+
+function shuffle(a){
+
+return [...a].sort(
+()=>Math.random()-.5
+);
+
+}
+
+function show(id){
+
+document
+.querySelectorAll(".screen")
+.forEach(x=>x.classList.remove("active"));
+
+document
+.getElementById(id)
+.classList.add("active");
+
+}
+
+
+/* =========================
+   تحديث
+========================= */
+
+function update(){
+
+coins.textContent=data.coins;
+points.textContent=data.points;
+games.textContent=data.games;
+
+shopCoins.textContent=data.coins;
+
+hintCount.textContent=data.hint;
+removeCount.textContent=data.remove;
+
+sGames.textContent=data.games;
+sPoints.textContent=data.points;
+sCorrect.textContent=data.correct;
+sWrong.textContent=data.wrong;
+sCoins.textContent=data.coins;
+
+save();
+
+}
+
+
+/* =========================
+   اللعبة
+========================= */
+
+function startGame(){
+
+round=shuffle(questions).slice(0,30);
+
+current=0;
+score=0;
+roundCoins=0;
+correctRound=0;
+
+hintUsed=false;
+removeUsed=false;
+
+show("game");
+
+render();
+
+}
+
+
+function render(){
+
+let q=round[current];
+
+number.textContent=current+1;
+scoreEl();
+roundCoinsEl();
+
+bar.style.width=
+((current+1)/30*100)+"%";
+
+category.textContent=q[3];
+
+question.textContent=q[0];
+
+message.textContent="";
+
+answers.innerHTML="";
+
+hintUsed=false;
+removeUsed=false;
+
+let choices=q[1].map(
+(text,index)=>({text,index})
+);
+
+choices=shuffle(choices);
+
+choices.forEach(c=>{
+
+let btn=document.createElement("button");
+
+btn.className="answer";
+
+btn.textContent=c.text;
+
+btn.dataset.index=c.index;
+
+btn.onclick=()=>answer(c.index,btn);
+
+answers.appendChild(btn);
+
+});
+
+update();
+
+}
+
+
+function scoreEl(){
+
+document.getElementById("score").textContent=score;
+
+}
+
+
+function roundCoinsEl(){
+
+document.getElementById("roundCoins").textContent=roundCoins;
+
+}
+
+
+/* =========================
+   الإجابة
+========================= */
+
+function answer(selected,button){
+
+let q=round[current];
+
+document
+.querySelectorAll(".answer")
+.forEach(b=>b.disabled=true);
+
+if(selected===q[2]){
+
+button.classList.add("correct");
+
+score+=100;
+
+roundCoins+=10;
+
+correctRound++;
+
+data.correct++;
+
+message.textContent=
+"🎉 إجابة صحيحة!";
+
+}else{
+
+button.classList.add("wrong");
+
+data.wrong++;
+
+message.textContent=
+"❌ إجابة خاطئة!";
+
+document
+.querySelectorAll(".answer")
+.forEach(b=>{
+
+if(
+Number(b.dataset.index)===q[2]
+)b.classList.add("correct");
+
+});
+
+}
+
+update();
+
+setTimeout(()=>{
+
+current++;
+
+if(current>=30)
+finish();
+else
+render();
+
+},650);
+
+}
+
+
+/* =========================
+   نهاية الجولة
+========================= */
+
+function finish(){
+
+roundCoins+=20;
+
+data.coins+=roundCoins;
+
+data.points+=score;
+
+data.games++;
+
+finalScore.textContent=score;
+
+finalCorrect.textContent=correctRound;
+
+finalCoins.textContent=roundCoins;
+
+update();
+
+show("result");
+
+}
+
+
+/* =========================
+   التلميح
+========================= */
+
+function useHint(){
+
+if(hintUsed){
+
+alert("استخدمت التلميح بالفعل.");
+
+return;
+
+}
+
+if(data.hint<=0){
+
+alert(
+"❌ لا يوجد تلميح!\nاذهب للمتجر واشترِ واحدًا."
+);
+
+return;
+
+}
+
+data.hint--;
+
+hintUsed=true;
+
+let q=round[current];
+
+message.textContent=
+"💡 الإجابة الصحيحة هي: "
++q[1][q[2]];
+
+update();
+
+}
+
+
+/* =========================
+   حذف إجابتين
+========================= */
+
+function removeAnswers(){
+
+if(removeUsed){
+
+alert("استخدمت الأداة بالفعل.");
+
+return;
+
+}
+
+if(data.remove<=0){
+
+alert(
+"❌ لا يوجد حذف إجابتين!\nاذهب للمتجر."
+);
+
+return;
+
+}
+
+data.remove--;
+
+removeUsed=true;
+
+let q=round[current];
+
+let wrong=[
+...document.querySelectorAll(".answer")
+].filter(
+b=>Number(b.dataset.index)!==q[2]
+);
+
+shuffle(wrong)
+.slice(0,2)
+.forEach(b=>{
+
+b.disabled=true;
+
+b.style.opacity=".2";
+
+});
+
+update();
+
+}
+
+
+/* =========================
+   المتجر
+========================= */
+
+function buy(item,price){
+
+if(data.coins<price){
+
+alert("❌ Coins غير كافية!");
+
+return;
+
+}
+
+data.coins-=price;
+
+data[item]++;
+
+update();
+
+alert("🎉 تم الشراء بنجاح!");
+
+}
+
+
+/* =========================
+   الصفحات
+========================= */
+
+function openShop(){
+
+show("shopScreen");
+
+update();
+
+}
+
+function openStats(){
+
+show("statsScreen");
+
+update();
+
+}
+
+
+/* =========================
+   بداية
+========================= */
+
+update();
+
+</script>
+
+</body>
+</html>
